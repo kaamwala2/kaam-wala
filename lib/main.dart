@@ -10,12 +10,12 @@ class KaamWalaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Kaam Wala',
       debugShowCheckedModeBanner: false,
+      title: 'Kaam Wala',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: brand),
+        scaffoldBackgroundColor: const Color(0xFFF5F7F7),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F8F8),
       ),
       home: const HomeScreen(),
     );
@@ -28,23 +28,37 @@ class WorkCategory {
   const WorkCategory(this.icon, this.name);
 }
 
-const categories = <WorkCategory>[
+const categories = [
   WorkCategory('🎨', 'Painter'),
   WorkCategory('⚡', 'Electrician'),
   WorkCategory('🚰', 'Plumber'),
   WorkCategory('🪚', 'Carpenter'),
   WorkCategory('🧱', 'Rajmistri'),
-  WorkCategory('🛠️', 'Mechanic'),
+  WorkCategory('🔧', 'Mechanic'),
   WorkCategory('🧹', 'Cleaner'),
   WorkCategory('🏗️', 'Labour'),
   WorkCategory('❄️', 'AC Repair'),
   WorkCategory('🪟', 'Glass Work'),
-  WorkCategory('🧑‍🏭', 'Welder'),
-  WorkCategory('📋', 'All Workers'),
+  WorkCategory('🔩', 'Welder'),
+  WorkCategory('👷', 'All Workers'),
 ];
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String selectedRole = 'Worker';
+  final phoneController = TextEditingController();
+
+  @override
+  void dispose() {
+    phoneController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,46 +66,44 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: brand,
         foregroundColor: Colors.white,
-        title: const Row(
-          children: [
-            Icon(Icons.handyman_rounded, size: 27),
-            SizedBox(width: 9),
-            Text('Kaam Wala', style: TextStyle(fontWeight: FontWeight.bold)),
-          ],
+        title: const Text(
+          '🛠️ Kaam Wala',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            tooltip: 'Login',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const LoginScreen()),
-            ),
-            icon: const Icon(Icons.account_circle_outlined, size: 28),
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => openLogin(),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.all(16),
         children: [
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [brand, Color(0xFF13A18F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                colors: [brand, Color(0xFF159F8E)],
               ),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Find trusted workers near you',
-                    style: TextStyle(color: Colors.white, fontSize: 21,
-                        fontWeight: FontWeight.bold)),
-                SizedBox(height: 6),
-                Text('Painter, Electrician, Plumber aur bahut kuch.',
-                    style: TextStyle(color: Colors.white, fontSize: 14)),
+                Text(
+                  'Find trusted workers near you',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Painter, Electrician, Plumber aur bahut kuch.',
+                  style: TextStyle(color: Colors.white, fontSize: 16),
+                ),
               ],
             ),
           ),
@@ -103,18 +115,20 @@ class HomeScreen extends StatelessWidget {
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Row(
+          const SizedBox(height: 22),
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('काम की कैटेगरी',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text('12 categories', style: TextStyle(color: Colors.grey[600])),
+              Text(
+                'काम की कैटेगरी',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              Text('12 categories'),
             ],
           ),
           const SizedBox(height: 12),
@@ -124,32 +138,30 @@ class HomeScreen extends StatelessWidget {
             itemCount: categories.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 1.04,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.90,
             ),
             itemBuilder: (context, index) {
               final item = categories[index];
               return InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _showInfo(context, '${item.name} चुना गया'),
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => openRegistration(item.name),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5ECEB)),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.grey.shade200),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(item.icon, style: const TextStyle(fontSize: 29)),
-                      const SizedBox(height: 7),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: Text(item.name,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.w600,
-                                fontSize: 12)),
+                      Text(item.icon, style: const TextStyle(fontSize: 32)),
+                      const SizedBox(height: 8),
+                      Text(
+                        item.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -157,98 +169,46 @@ class HomeScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 22),
-          const Text('Nearby Workers',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          _InfoCard(
-            icon: Icons.location_on_outlined,
-            title: 'Workers near your location',
-            subtitle: 'Login karke location aur nearby workers dekhein.',
-            buttonText: 'Login',
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const LoginScreen())),
-          ),
-          const SizedBox(height: 18),
-          const Text('Latest Jobs',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          const _InfoCard(
-            icon: Icons.work_outline,
-            title: 'New jobs will appear here',
-            subtitle: 'Customers ke job post karne ke baad yahan dikhenge.',
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 55,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: brand),
+              onPressed: () => openLogin(),
+              child: const Text('Register as Worker'),
+            ),
           ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.work_outline), label: 'Jobs'),
           NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
         ],
         onDestinationSelected: (index) {
-          if (index != 0) _showInfo(context, 'Yeh section agle step mein banega.');
+          if (index != 0) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('This feature will be added next!')),
+            );
+          }
         },
       ),
     );
   }
-}
 
-class _InfoCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String? buttonText;
-  final VoidCallback? onPressed;
+  void openLogin() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+    );
+  }
 
-  const _InfoCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.buttonText,
-    this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFE5ECEB)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: const Color(0xFFE3F3F0),
-              foregroundColor: brand,
-              child: Icon(icon),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(subtitle, style: TextStyle(color: Colors.grey[700], fontSize: 12)),
-                  if (buttonText != null) ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(onPressed: onPressed, child: Text(buttonText!)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+  void openRegistration(String work) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => RegistrationScreen(initialWork: work)),
     );
   }
 }
@@ -261,12 +221,12 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  String selectedRole = 'Customer';
-  final phoneController = TextEditingController();
+  String role = 'Worker';
+  final phone = TextEditingController();
 
   @override
   void dispose() {
-    phoneController.dispose();
+    phone.dispose();
     super.dispose();
   }
 
@@ -274,71 +234,237 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Login / Register')),
-      body: ListView(
+      body: Padding(
         padding: const EdgeInsets.all(20),
-        children: [
-          const SizedBox(height: 12),
-          const Icon(Icons.handyman_rounded, size: 58, color: brand),
-          const SizedBox(height: 8),
-          const Text('Welcome to Kaam Wala',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          Text('Choose account type and enter your mobile number.',
-              textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[700])),
-          const SizedBox(height: 28),
-          const Text('I want to continue as',
-              style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: ['Customer', 'Worker', 'Admin'].map((role) {
-              return ChoiceChip(
-                label: Text(role),
-                selected: selectedRole == role,
-                onSelected: (_) => setState(() => selectedRole = role),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 22),
-          TextField(
-            controller: phoneController,
-            keyboardType: TextInputType.phone,
-            maxLength: 10,
-            decoration: InputDecoration(
-              labelText: 'Mobile number',
-              hintText: 'Enter 10-digit mobile number',
-              prefixIcon: const Icon(Icons.phone_android),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            const Icon(Icons.handyman, size: 60, color: brand),
+            const SizedBox(height: 15),
+            const Text(
+              'Welcome to Kaam Wala',
+              style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 50,
-            child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: brand),
-              onPressed: () => _showInfo(context,
-                  'Demo screen only: OTP login will be connected in the next step.'),
-              child: const Text('Continue'),
+            const SizedBox(height: 20),
+            const Text('Choose account type'),
+            Wrap(
+              spacing: 8,
+              children: ['Customer', 'Worker', 'Admin'].map((r) {
+                return ChoiceChip(
+                  label: Text(r),
+                  selected: role == r,
+                  onSelected: (_) => setState(() => role = r),
+                );
+              }).toList(),
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Privacy: Worker ka phone number sirf login kiye hue customers ko, worker ki permission ke saath dikhaya jayega.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-          ),
-        ],
+            const SizedBox(height: 20),
+            TextField(
+              controller: phone,
+              keyboardType: TextInputType.phone,
+              maxLength: 10,
+              decoration: const InputDecoration(
+                labelText: 'Mobile number',
+                prefixIcon: Icon(Icons.phone),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: FilledButton(
+                onPressed: () {
+                  if (phone.text.length != 10) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Enter a valid 10-digit mobile number'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  if (role == 'Worker') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RegistrationScreen(),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('This account feature will be added next.'),
+                      ),
+                    );
+                  }
+                },
+                child: const Text('Continue'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-void _showInfo(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message)),
-  );
+class RegistrationScreen extends StatefulWidget {
+  final String? initialWork;
+
+  const RegistrationScreen({super.key, this.initialWork});
+
+  @override
+  State<RegistrationScreen> createState() => _RegistrationScreenState();
+}
+
+class _RegistrationScreenState extends State<RegistrationScreen> {
+  final formKey = GlobalKey<FormState>();
+  final name = TextEditingController();
+  final phone = TextEditingController();
+  final city = TextEditingController();
+  final address = TextEditingController();
+  final experience = TextEditingController();
+  final wage = TextEditingController();
+
+  String? work;
+
+  @override
+  void initState() {
+    super.initState();
+    work = widget.initialWork;
+  }
+
+  @override
+  void dispose() {
+    name.dispose();
+    phone.dispose();
+    city.dispose();
+    address.dispose();
+    experience.dispose();
+    wage.dispose();
+    super.dispose();
+  }
+
+  Widget field(
+    String label,
+    TextEditingController controller, {
+    TextInputType type = TextInputType.text,
+    int maxLines = 1,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: type,
+        maxLines: maxLines,
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return 'Please enter $label';
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Worker Registration')),
+      body: Form(
+        key: formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Icon(Icons.engineering, size: 60, color: brand),
+            const Text(
+              'Register as a Worker',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 22),
+            field('Full name', name),
+            field(
+              'Mobile number',
+              phone,
+              type: TextInputType.phone,
+            ),
+            DropdownButtonFormField<String>(
+              value: work,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Select work category',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              items: categories
+                  .where((c) => c.name != 'All Workers')
+                  .map((c) => DropdownMenuItem(
+                        value: c.name,
+                        child: Text('${c.icon} ${c.name}'),
+                      ))
+                  .toList(),
+              onChanged: (v) => setState(() => work = v),
+              validator: (v) => v == null ? 'Select your work' : null,
+            ),
+            const SizedBox(height: 16),
+            field('Village / City', city),
+            field('Full address', address, maxLines: 2),
+            field(
+              'Experience (years)',
+              experience,
+              type: TextInputType.number,
+            ),
+            field(
+              'Daily wage (₹)',
+              wage,
+              type: TextInputType.number,
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 55,
+              child: FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: brand),
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+
+                  if (phone.text.length != 10) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Enter a 10-digit mobile number'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Registration successful! Database will be connected next.',
+                      ),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'Register',
+                  style: TextStyle(fontSize: 18),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
