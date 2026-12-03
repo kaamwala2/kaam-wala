@@ -47,6 +47,7 @@ class Worker {
   final String area;
   final String experience;
   final String rate;
+
   const Worker(this.name, this.work, this.area, this.experience, this.rate);
 }
 
@@ -67,6 +68,7 @@ class Booking {
   final String date;
   final String details;
   String status;
+
   Booking({
     required this.worker,
     required this.work,
@@ -83,6 +85,7 @@ final List<Booking> demoBookings = [];
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -98,9 +101,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void openWorkers(String category) {
-    Navigator.push(context, MaterialPageRoute(
-      builder: (_) => WorkerListScreen(category: category),
-    ));
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WorkerListScreen(category: category),
+      ),
+    );
   }
 
   @override
@@ -117,8 +123,10 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             tooltip: 'Login / Register',
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const LoginScreen())),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const LoginScreen()),
+            ),
             icon: const Icon(Icons.account_circle_outlined, size: 28),
           ),
         ],
@@ -131,46 +139,61 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                        colors: [brand, Color(0xFF13A18F)]),
+                      colors: [brand, Color(0xFF13A18F)],
+                    ),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Find trusted workers near you',
-                          style: TextStyle(color: Colors.white, fontSize: 21,
-                              fontWeight: FontWeight.bold)),
+                      Text(
+                        'Find trusted workers near you',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       SizedBox(height: 6),
-                      Text('Book a worker for your home or business.',
-                          style: TextStyle(color: Colors.white, fontSize: 14)),
+                      Text(
+                        'Book a worker for your home or business.',
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: searchController,
-                  onSubmitted: (value) => openWorkers(value.trim().isEmpty ? 'All Workers' : value.trim()),
+                  onSubmitted: (value) => openWorkers(
+                    value.trim().isEmpty ? 'All Workers' : value.trim(),
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Search worker or work...',
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none),
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text('काम की कैटेगरी',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Text(
+                  'काम की कैटेगरी',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 12),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: categories.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3, mainAxisSpacing: 10,
-                    crossAxisSpacing: 10, childAspectRatio: 1.04,
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 1.04,
                   ),
                   itemBuilder: (context, index) {
                     final item = categories[index];
@@ -188,8 +211,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Text(item.icon, style: const TextStyle(fontSize: 29)),
                             const SizedBox(height: 7),
-                            Text(item.name, textAlign: TextAlign.center,
-                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                            Text(
+                              item.name,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -197,11 +226,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: 22),
-                const Text('Nearby Workers',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Nearby Workers',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 10),
-                ...demoWorkers.take(2).map((w) => WorkerCard(
-                    worker: w, onBook: () => openBooking(context, w))),
+                ...demoWorkers.take(2).map(
+                  (w) => WorkerCard(
+                    worker: w,
+                    onBook: () => openBooking(context, w),
+                  ),
+                ),
               ],
             )
           : tab == 1
@@ -211,9 +246,18 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.work_outline), label: 'My Bookings'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.work_outline),
+            label: 'My Bookings',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
         ],
       ),
     );
@@ -222,25 +266,39 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class WorkerListScreen extends StatelessWidget {
   final String category;
+
   const WorkerListScreen({super.key, required this.category});
 
   @override
   Widget build(BuildContext context) {
     final list = category == 'All Workers'
         ? demoWorkers
-        : demoWorkers.where((w) =>
-            w.work.toLowerCase().contains(category.toLowerCase()) ||
-            category.toLowerCase().contains(w.work.toLowerCase())).toList();
+        : demoWorkers
+            .where(
+              (w) =>
+                  w.work.toLowerCase().contains(category.toLowerCase()) ||
+                  category.toLowerCase().contains(w.work.toLowerCase()),
+            )
+            .toList();
+
     return Scaffold(
       appBar: AppBar(title: Text('$category Workers')),
       body: list.isEmpty
-          ? const Center(child: Text('Abhi is category mein demo worker available nahi hai.'))
+          ? const Center(
+              child: Text(
+                'Abhi is category mein demo worker available nahi hai.',
+              ),
+            )
           : ListView(
               padding: const EdgeInsets.all(16),
-              children: list.map((w) => WorkerCard(
-                worker: w,
-                onBook: () => openBooking(context, w),
-              )).toList(),
+              children: list
+                  .map(
+                    (w) => WorkerCard(
+                      worker: w,
+                      onBook: () => openBooking(context, w),
+                    ),
+                  )
+                  .toList(),
             ),
     );
   }
@@ -249,49 +307,83 @@ class WorkerListScreen extends StatelessWidget {
 class WorkerCard extends StatelessWidget {
   final Worker worker;
   final VoidCallback onBook;
-  const WorkerCard({super.key, required this.worker, required this.onBook});
+
+  const WorkerCard({
+    super.key,
+    required this.worker,
+    required this.onBook,
+  });
 
   @override
   Widget build(BuildContext context) => Card(
-    color: Colors.white,
-    elevation: 0,
-    margin: const EdgeInsets.only(bottom: 12),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(15),
-      side: const BorderSide(color: Color(0xFFE5ECEB)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Row(children: [
-        const CircleAvatar(radius: 25, backgroundColor: Color(0xFFE3F3F0),
-            child: Icon(Icons.person, color: brand, size: 29)),
-        const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(worker.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            Text(worker.work, style: const TextStyle(color: brand, fontWeight: FontWeight.w600)),
-            Text('${worker.area} • ${worker.experience}', style: const TextStyle(fontSize: 12)),
-            Text(worker.rate, style: const TextStyle(fontSize: 12)),
-          ],
-        )),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: brand),
-          onPressed: onBook,
-          child: const Text('Book'),
+        color: Colors.white,
+        elevation: 0,
+        margin: const EdgeInsets.only(bottom: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+          side: const BorderSide(color: Color(0xFFE5ECEB)),
         ),
-      ]),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const CircleAvatar(
+                radius: 25,
+                backgroundColor: Color(0xFFE3F3F0),
+                child: Icon(Icons.person, color: brand, size: 29),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      worker.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      worker.work,
+                      style: const TextStyle(
+                        color: brand,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      '${worker.area} • ${worker.experience}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(worker.rate, style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: brand),
+                onPressed: onBook,
+                child: const Text('Book'),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+void openBooking(BuildContext context, Worker worker) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => BookingFormScreen(worker: worker),
     ),
   );
 }
 
-void openBooking(BuildContext context, Worker worker) {
-  Navigator.push(context, MaterialPageRoute(
-      builder: (_) => BookingFormScreen(worker: worker)));
-}
-
 class BookingFormScreen extends StatefulWidget {
   final Worker worker;
+
   const BookingFormScreen({super.key, required this.worker});
+
   @override
   State<BookingFormScreen> createState() => _BookingFormScreenState();
 }
@@ -305,138 +397,217 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
 
   @override
   void dispose() {
-    name.dispose(); phone.dispose(); address.dispose(); date.dispose(); details.dispose();
+    name.dispose();
+    phone.dispose();
+    address.dispose();
+    date.dispose();
+    details.dispose();
     super.dispose();
   }
 
   void submit() {
-    if (name.text.trim().isEmpty || phone.text.trim().length != 10 ||
-        address.text.trim().isEmpty || date.text.trim().isEmpty) {
+    if (name.text.trim().isEmpty ||
+        phone.text.trim().length != 10 ||
+        address.text.trim().isEmpty ||
+        date.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Name, 10-digit mobile, address aur date bhariye.')),
+        const SnackBar(
+          content: Text('Name, 10-digit mobile, address aur date bhariye.'),
+        ),
       );
       return;
     }
-    demoBookings.insert(0, Booking(
-      worker: widget.worker.name,
-      work: widget.worker.work,
-      customer: name.text.trim(),
-      phone: phone.text.trim(),
-      address: address.text.trim(),
-      date: date.text.trim(),
-      details: details.text.trim(),
-    ));
+
+    demoBookings.insert(
+      0,
+      Booking(
+        worker: widget.worker.name,
+        work: widget.worker.work,
+        customer: name.text.trim(),
+        phone: phone.text.trim(),
+        address: address.text.trim(),
+        date: date.text.trim(),
+        details: details.text.trim(),
+      ),
+    );
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         title: const Text('Booking request created'),
-        content: const Text('Demo request save ho gayi. Abhi worker ko real notification nahi jayega.'),
-        actions: [TextButton(onPressed: () {
-          Navigator.pop(context);
-          Navigator.pop(context);
-        }, child: const Text('Done'))],
+        content: const Text(
+          'Demo request save ho gayi. Abhi worker ko real notification nahi jayega.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text('Done'),
+          ),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Book a Worker')),
-    body: ListView(padding: const EdgeInsets.all(18), children: [
-      Card(color: Colors.white, child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.handyman)),
-        title: Text(widget.worker.name),
-        subtitle: Text('${widget.worker.work} • ${widget.worker.area}'),
-      )),
-      const SizedBox(height: 14),
-      const Text('Booking details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      _input(name, 'Your name', Icons.person),
-      _input(phone, '10-digit mobile number', Icons.phone, phone: true),
-      _input(address, 'Full work address', Icons.location_on),
-      _input(date, 'Preferred date (e.g. 15 Dec 2026)', Icons.calendar_month),
-      _input(details, 'Work details (optional)', Icons.notes, lines: 3),
-      const SizedBox(height: 12),
-      SizedBox(height: 50, child: FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: brand),
-        onPressed: submit,
-        child: const Text('Send Booking Request'),
-      )),
-      const SizedBox(height: 10),
-      const Text('Demo only: booking abhi isi phone ki memory mein rahegi. Online server/payment abhi connect nahi hai.',
-          textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.black54)),
-    ]),
-  );
+        appBar: AppBar(title: const Text('Book a Worker')),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Card(
+              color: Colors.white,
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.handyman)),
+                title: Text(widget.worker.name),
+                subtitle: Text('${widget.worker.work} • ${widget.worker.area}'),
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Booking details',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            _input(name, 'Your name', Icons.person),
+            _input(phone, '10-digit mobile number', Icons.phone, phone: true),
+            _input(address, 'Full work address', Icons.location_on),
+            _input(date, 'Preferred date (e.g. 15 Dec 2026)', Icons.calendar_month),
+            _input(details, 'Work details (optional)', Icons.notes, lines: 3),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: brand),
+                onPressed: submit,
+                child: const Text('Send Booking Request'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Demo only: booking abhi isi phone ki memory mein rahegi. Online server/payment abhi connect nahi hai.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ],
+        ),
+      );
 }
 
-Widget _input(TextEditingController controller, String label, IconData icon,
-    {bool phone = false, int lines = 1}) => Padding(
-  padding: const EdgeInsets.only(bottom: 11),
-  child: TextField(
-    controller: controller,
-    keyboardType: phone ? TextInputType.phone : TextInputType.text,
-    maxLength: phone ? 10 : null,
-    maxLines: lines,
-    decoration: InputDecoration(
-      labelText: label, prefixIcon: Icon(icon), filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
-    ),
-  ),
-);
+Widget _input(
+  TextEditingController controller,
+  String label,
+  IconData icon, {
+  bool phone = false,
+  int lines = 1,
+}) =>
+    Padding(
+      padding: const EdgeInsets.only(bottom: 11),
+      child: TextField(
+        controller: controller,
+        keyboardType: phone ? TextInputType.phone : TextInputType.text,
+        maxLength: phone ? 10 : null,
+        maxLines: lines,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon),
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
+        ),
+      ),
+    );
 
 class BookingListScreen extends StatelessWidget {
   const BookingListScreen({super.key});
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('My Bookings')),
-    body: demoBookings.isEmpty
-      ? const Center(child: Text('Abhi koi booking nahi hai.\nHome se worker select karke Book karein.',
-          textAlign: TextAlign.center))
-      : ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: demoBookings.length,
-          itemBuilder: (context, i) {
-            final b = demoBookings[i];
-            return Card(color: Colors.white, child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.work_outline)),
-              title: Text('${b.work} • ${b.worker}'),
-              subtitle: Text('${b.date}\n${b.address}\nStatus: ${b.status}'),
-              isThreeLine: true,
-            ));
-          },
-        ),
-  );
+        appBar: AppBar(title: const Text('My Bookings')),
+        body: demoBookings.isEmpty
+            ? const Center(
+                child: Text(
+                  'Abhi koi booking nahi hai.\nHome se worker select karke Book karein.',
+                  textAlign: TextAlign.center,
+                ),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: demoBookings.length,
+                itemBuilder: (context, i) {
+                  final b = demoBookings[i];
+                  return Card(
+                    color: Colors.white,
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.work_outline),
+                      ),
+                      title: Text('${b.work} • ${b.worker}'),
+                      subtitle: Text(
+                        '${b.date}\n${b.address}\nStatus: ${b.status}',
+                      ),
+                      isThreeLine: true,
+                    ),
+                  );
+                },
+              ),
+      );
 }
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Profile')),
-    body: Center(child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const CircleAvatar(radius: 38, child: Icon(Icons.person, size: 42)),
-        const SizedBox(height: 12),
-        const Text('Welcome to Kaam Wala', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        const Text('Customer aur Worker account registration next stage mein connect hoga.',
-            textAlign: TextAlign.center),
-        const SizedBox(height: 14),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: brand),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
-          child: const Text('Login / Register'),
+        appBar: AppBar(title: const Text('Profile')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircleAvatar(
+                  radius: 38,
+                  child: Icon(Icons.person, size: 42),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Welcome to Kaam Wala',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Customer aur Worker account registration next stage mein connect hoga.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: brand),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const LoginScreen(),
+                    ),
+                  ),
+                  child: const Text('Login / Register'),
+                ),
+              ],
+            ),
+          ),
         ),
-      ]),
-    )),
-  );
-}
+      );
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -444,47 +615,19 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   String selectedRole = 'Customer';
   final phoneController = TextEditingController();
+
   @override
-  void dispose() { phoneController.dispose(); super.dispose(); }
+  void dispose() {
+    phoneController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Login / Register')),
-    body: ListView(padding: const EdgeInsets.all(20), children: [
-      const SizedBox(height: 12),
-      const Icon(Icons.handyman_rounded, size: 58, color: brand),
-      const SizedBox(height: 8),
-      const Text('Welcome to Kaam Wala', textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const Text('Choose account type and enter your mobile number.',
-          textAlign: TextAlign.center),
-      const SizedBox(height: 28),
-      const Text('I want to continue as', style: TextStyle(fontWeight: FontWeight.bold)),
-      const SizedBox(height: 10),
-      Wrap(spacing: 8, children: ['Customer', 'Worker', 'Admin'].map((role) =>
-        ChoiceChip(label: Text(role), selected: selectedRole == role,
-          onSelected: (_) => setState(() => selectedRole = role),
-        )).toList()),
-      const SizedBox(height: 22),
-      TextField(controller: phoneController, keyboardType: TextInputType.phone,
-        maxLength: 10, decoration: InputDecoration(
-          labelText: 'Mobile number', hintText: 'Enter 10-digit mobile number',
-          prefixIcon: const Icon(Icons.phone_android), filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        )),
-      const SizedBox(height: 8),
-      SizedBox(height: 50, child: FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: brand),
-        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('OTP login abhi demo mode mein hai.')),
-        ),
-        child: const Text('Continue'),
-      )),
-      const SizedBox(height: 14),
-      const Text('Real OTP verification aur secure accounts backend setup ke baad connect honge.',
-          textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
-    ]),
-  );
-}
+        appBar: AppBar(title: const Text('Login / Register')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const SizedBox(height: 12),
+            const Icon(Icons.handyman_rounded, size: 58, color: brand),
+            const SizedB
