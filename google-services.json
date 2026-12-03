@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "811113216372",
+    "project_id": "kaam-wala-dbe9a",
+    "storage_bucket": "kaam-wala-dbe9a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:811113216372:android:51190e37e735d1cea9d421",
+        "android_client_info": {
+          "package_name": "com.example.kaam_wala"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "811113216372-0nmebdqqfa5tsr3scnahbc8vkds6ecc5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABOp05yxi6My_3J-xMR5G3bHf-ihnqGTA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "811113216372-0nmebdqqfa5tsr3scnahbc8vkds6ecc5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
