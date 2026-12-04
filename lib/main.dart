@@ -7,10 +7,6 @@ Future<void> main() async {
   await Firebase.initializeApp();
   runApp(const KaamWalaApp());
 }
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  runApp(const KaamWalaApp());
-}
 
 const brand = Color(0xFF087F73);
 
