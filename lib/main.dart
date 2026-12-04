@@ -568,11 +568,185 @@ class _LoginScreenState extends State<LoginScreen> {
   String selectedRole = 'Customer';
 
   final phoneController = TextEditingController();
+  final otpController = TextEditingController();
+
+  bool isLoading = false;
+  bool otpSent = false;
+
+  String verificationId = '';
+  int? resendToken;
 
   @override
   void dispose() {
     phoneController.dispose();
+    otpController.dispose();
     super.dispose();
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> sendOtp({bool resend = false}) async {
+    final phone = phoneController.text.trim();
+
+    if (phone.length != 10 ||
+        int.tryParse(phone) == null) {
+      showMessage('10 digit mobile number sahi se bhariye.');
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: '+91$phone',
+        timeout: const Duration(seconds: 60),
+
+        forceResendingToken: resend ? resendToken : null,
+
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          await loginWithCredential(credential);
+        },
+
+        verificationFailed: (FirebaseAuthException error) {
+          if (!mounted) return;
+
+          setState(() {
+            isLoading = false;
+          });
+
+          showMessage(
+            error.message ?? 'OTP bhejne mein problem hui.',
+          );
+        },
+
+        codeSent: (String id, int? token) {
+          if (!mounted) return;
+
+          setState(() {
+            verificationId = id;
+            resendToken = token;
+            otpSent = true;
+            isLoading = false;
+          });
+
+          showMessage('OTP aapke mobile par bhej diya gaya hai.');
+        },
+
+        codeAutoRetrievalTimeout: (String id) {
+          verificationId = id;
+        },
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      showMessage(error.message ?? 'Firebase OTP error.');
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      showMessage('Kuch problem hui. Internet check kijiye.');
+    }
+  }
+
+  Future<void> verifyOtp() async {
+    final otp = otpController.text.trim();
+
+    if (otp.length != 6 || int.tryParse(otp) == null) {
+      showMessage('6 digit OTP sahi se daliye.');
+      return;
+    }
+
+    if (verificationId.isEmpty) {
+      showMessage('Pehle OTP mangwaye.');
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final credential = PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: otp,
+      );
+
+      await loginWithCredential(credential);
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      showMessage(
+        error.message ?? 'OTP verify nahi hua.',
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      showMessage('OTP verify karne mein problem hui.');
+    }
+  }
+
+  Future<void> loginWithCredential(
+    PhoneAuthCredential credential,
+  ) async {
+    try {
+      final result = await FirebaseAuth.instance
+          .signInWithCredential(credential);
+
+      if (!mounted) return;
+
+      if (result.user != null) {
+        setState(() {
+          isLoading = false;
+        });
+
+        showMessage(
+          'Login successful! Welcome to Kaam Wala.',
+        );
+
+        Navigator.pop(context);
+      }
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      showMessage(
+        error.message ?? 'Login nahi ho paya.',
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      showMessage('Login mein problem hui.');
+    }
   }
 
   @override
@@ -583,43 +757,67 @@ class _LoginScreenState extends State<LoginScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           const SizedBox(height: 20),
-          const Icon(Icons.handyman, size: 60, color: brand),
+
+          const Icon(
+            Icons.handyman,
+            size: 60,
+            color: brand,
+          ),
+
           const SizedBox(height: 12),
+
           const Text(
             'Welcome to Kaam Wala',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
           ),
+
           const SizedBox(height: 12),
+
           const Text(
             'Choose account type and enter your mobile number.',
             textAlign: TextAlign.center,
           ),
+
           const SizedBox(height: 28),
+
           const Text(
             'I want to continue as',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
+
           const SizedBox(height: 12),
+
           Wrap(
             spacing: 10,
             children: ['Customer', 'Worker'].map((role) {
               return ChoiceChip(
                 label: Text(role),
                 selected: selectedRole == role,
-                onSelected: (_) {
-                  setState(() => selectedRole = role);
-                },
+                onSelected: otpSent
+                    ? null
+                    : (_) {
+                        setState(() {
+                          selectedRole = role;
+                        });
+                      },
               );
             }).toList(),
           ),
+
           const SizedBox(height: 25),
+
           TextField(
             controller: phoneController,
+            enabled: !otpSent && !isLoading,
             keyboardType: TextInputType.phone,
             maxLength: 10,
             decoration: InputDecoration(
-              labelText: 'Mobile number',
+              labelText: '10 digit mobile number',
+              prefixText: '+91 ',
               prefixIcon: const Icon(Icons.phone_android),
               filled: true,
               fillColor: Colors.white,
@@ -628,26 +826,90 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
+
           const SizedBox(height: 10),
-          SizedBox(
-            height: 50,
-            child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: brand),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'OTP login abhi demo mode mein hai.',
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Continue'),
+
+          if (!otpSent)
+            SizedBox(
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: brand,
+                ),
+                onPressed: isLoading ? null : sendOtp,
+                child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    : const Text('Send OTP'),
+              ),
             ),
-          ),
+
+          if (otpSent) ...[
+            const SizedBox(height: 12),
+
+            TextField(
+              controller: otpController,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              decoration: InputDecoration(
+                labelText: 'Enter 6 digit OTP',
+                prefixIcon: const Icon(Icons.lock_outline),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            SizedBox(
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: brand,
+                ),
+                onPressed: isLoading ? null : verifyOtp,
+                child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    : const Text('Verify OTP & Login'),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextButton(
+              onPressed: isLoading
+                  ? null
+                  : () {
+                      otpController.clear();
+                      sendOtp(resend: true);
+                    },
+              child: const Text('Resend OTP'),
+            ),
+
+            TextButton(
+              onPressed: isLoading
+                  ? null
+                  : () {
+                      setState(() {
+                        otpSent = false;
+                        verificationId = '';
+                        otpController.clear();
+                      });
+                    },
+              child: const Text('Change Mobile Number'),
+            ),
+          ],
+
           const SizedBox(height: 16),
+
           const Text(
-            'Real OTP verification abhi connect nahi hai.',
+            'OTP verification is powered by Firebase.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12),
           ),
