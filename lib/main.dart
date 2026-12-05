@@ -28,6 +28,8 @@ class KaamWalaApp extends StatelessWidget {
   }
 }
 
+// ---------------- CATEGORIES ----------------
+
 class WorkCategory {
   final String icon;
   final String name;
@@ -49,6 +51,8 @@ const categories = [
   WorkCategory('🧑‍🏭', 'Welder'),
   WorkCategory('📋', 'All Workers'),
 ];
+
+// ---------------- WORKERS ----------------
 
 class Worker {
   final String name;
@@ -74,6 +78,8 @@ const workers = [
   Worker('Rahul Sharma', 'AC Repair', 'Guwahati', '3 years', '₹249'),
 ];
 
+// ---------------- BOOKINGS ----------------
+
 class Booking {
   final String worker;
   final String work;
@@ -94,6 +100,8 @@ class Booking {
 
 final List<Booking> bookings = [];
 
+// ---------------- HOME SCREEN ----------------
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -103,15 +111,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int selectedTab = 0;
-
-  void openWorkers(String category) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => WorkerListScreen(category: category),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +173,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
+// ---------------- HOME CONTENT ----------------
 
 class HomeContent extends StatelessWidget {
   const HomeContent({super.key});
@@ -282,6 +283,8 @@ class HomeContent extends StatelessWidget {
   }
 }
 
+// ---------------- WORKER LIST ----------------
+
 class WorkerListScreen extends StatelessWidget {
   final String category;
 
@@ -311,6 +314,8 @@ class WorkerListScreen extends StatelessWidget {
     );
   }
 }
+
+// ---------------- WORKER CARD ----------------
 
 class WorkerCard extends StatelessWidget {
   final Worker worker;
@@ -354,6 +359,8 @@ class WorkerCard extends StatelessWidget {
     );
   }
 }
+
+// ---------------- BOOKING FORM ----------------
 
 class BookingFormScreen extends StatefulWidget {
   final Worker worker;
@@ -483,6 +490,8 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   }
 }
 
+// ---------------- BOOKING LIST ----------------
+
 class BookingListScreen extends StatelessWidget {
   const BookingListScreen({super.key});
 
@@ -505,9 +514,7 @@ class BookingListScreen extends StatelessWidget {
                       child: Icon(Icons.work_outline),
                     ),
                     title: Text('${b.work} • ${b.worker}'),
-                    subtitle: Text(
-                      '${b.date}\n${b.address}',
-                    ),
+                    subtitle: Text('${b.date}\n${b.address}'),
                     isThreeLine: true,
                   ),
                 );
@@ -516,6 +523,8 @@ class BookingListScreen extends StatelessWidget {
     );
   }
 }
+
+// ---------------- PROFILE ----------------
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -557,6 +566,8 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+// ---------------- LOGIN SCREEN ----------------
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -569,9 +580,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   final phoneController = TextEditingController();
   final otpController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   bool isLoading = false;
   bool otpSent = false;
+  bool phoneVerified = false;
 
   String verificationId = '';
   int? resendToken;
@@ -580,6 +594,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     phoneController.dispose();
     otpController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -591,24 +607,22 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  // SEND OTP
+
   Future<void> sendOtp({bool resend = false}) async {
     final phone = phoneController.text.trim();
 
-    if (phone.length != 10 ||
-        int.tryParse(phone) == null) {
+    if (phone.length != 10 || int.tryParse(phone) == null) {
       showMessage('10 digit mobile number sahi se bhariye.');
       return;
     }
 
-    setState(() {
-      isLoading = true;
-    });
+    setState(() => isLoading = true);
 
     try {
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: '+91$phone',
         timeout: const Duration(seconds: 60),
-
         forceResendingToken: resend ? resendToken : null,
 
         verificationCompleted: (PhoneAuthCredential credential) async {
@@ -618,13 +632,8 @@ class _LoginScreenState extends State<LoginScreen> {
         verificationFailed: (FirebaseAuthException error) {
           if (!mounted) return;
 
-          setState(() {
-            isLoading = false;
-          });
-
-          showMessage(
-            error.message ?? 'OTP bhejne mein problem hui.',
-          );
+          setState(() => isLoading = false);
+          showMessage(error.message ?? 'OTP bhejne mein problem hui.');
         },
 
         codeSent: (String id, int? token) {
@@ -647,21 +656,17 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
 
-      setState(() {
-        isLoading = false;
-      });
-
+      setState(() => isLoading = false);
       showMessage(error.message ?? 'Firebase OTP error.');
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
-      setState(() {
-        isLoading = false;
-      });
-
+      setState(() => isLoading = false);
       showMessage('Kuch problem hui. Internet check kijiye.');
     }
   }
+
+  // VERIFY OTP
 
   Future<void> verifyOtp() async {
     final otp = otpController.text.trim();
@@ -676,9 +681,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    setState(() {
-      isLoading = true;
-    });
+    setState(() => isLoading = true);
 
     try {
       final credential = PhoneAuthProvider.credential(
@@ -690,62 +693,120 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
 
-      setState(() {
-        isLoading = false;
-      });
-
-      showMessage(
-        error.message ?? 'OTP verify nahi hua.',
-      );
-    } catch (error) {
+      setState(() => isLoading = false);
+      showMessage(error.message ?? 'OTP verify nahi hua.');
+    } catch (_) {
       if (!mounted) return;
 
-      setState(() {
-        isLoading = false;
-      });
-
+      setState(() => isLoading = false);
       showMessage('OTP verify karne mein problem hui.');
     }
   }
+
+  // LOGIN WITH PHONE
 
   Future<void> loginWithCredential(
     PhoneAuthCredential credential,
   ) async {
     try {
-      final result = await FirebaseAuth.instance
-          .signInWithCredential(credential);
+      final result = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
 
-      if (!mounted) return;
+      if (!mounted || result.user == null) return;
 
-      if (result.user != null) {
+      if (selectedRole == 'Admin') {
         setState(() {
           isLoading = false;
+          phoneVerified = true;
         });
 
         showMessage(
-          'Login successful! Welcome to Kaam Wala.',
+          'Phone OTP verified. Ab Admin email aur password dijiye.',
         );
+      } else {
+        setState(() => isLoading = false);
 
+        showMessage('Login successful! Welcome to Kaam Wala.');
         Navigator.pop(context);
       }
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
 
-      setState(() {
-        isLoading = false;
-      });
-
-      showMessage(
-        error.message ?? 'Login nahi ho paya.',
-      );
-    } catch (error) {
+      setState(() => isLoading = false);
+      showMessage(error.message ?? 'Login nahi ho paya.');
+    } catch (_) {
       if (!mounted) return;
 
-      setState(() {
-        isLoading = false;
-      });
-
+      setState(() => isLoading = false);
       showMessage('Login mein problem hui.');
+    }
+  }
+
+  // ADMIN EMAIL AND PASSWORD LINK
+
+  Future<void> linkAdminEmailPassword() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || !email.contains('@')) {
+      showMessage('Valid Admin email daliye.');
+      return;
+    }
+
+    if (password.length < 6) {
+      showMessage('Password kam se kam 6 characters ka hona chahiye.');
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      showMessage('Pehle phone OTP se login kijiye.');
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
+
+      await user.linkWithCredential(credential);
+      await user.getIdToken(true);
+
+      final tokenResult = await user.getIdTokenResult(true);
+      final isAdmin = tokenResult.claims?['admin'] == true;
+
+      if (!mounted) return;
+
+      setState(() => isLoading = false);
+
+      if (isAdmin) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AdminDashboardScreen(),
+          ),
+        );
+      } else {
+        showMessage(
+          'Email aur password same account se link ho gaye. '
+          'Admin access abhi authorize nahi hua hai.',
+        );
+      }
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      setState(() => isLoading = false);
+      showMessage(error.message ?? 'Admin account link nahi hua.');
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() => isLoading = false);
+      showMessage('Kuch problem hui. Dobara try kijiye.');
     }
   }
 
@@ -793,16 +854,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
           Wrap(
             spacing: 10,
-            children: ['Customer', 'Worker'].map((role) {
+            children: ['Customer', 'Worker', 'Admin'].map((role) {
               return ChoiceChip(
                 label: Text(role),
                 selected: selectedRole == role,
-                onSelected: otpSent
+                onSelected: (otpSent || phoneVerified)
                     ? null
                     : (_) {
-                        setState(() {
-                          selectedRole = role;
-                        });
+                        setState(() => selectedRole = role);
                       },
               );
             }).toList(),
@@ -827,9 +886,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          const SizedBox(height: 10),
-
-          if (!otpSent)
+          if (!otpSent && !phoneVerified)
             SizedBox(
               height: 50,
               child: FilledButton(
@@ -845,7 +902,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
 
-          if (otpSent) ...[
+          if (otpSent && !phoneVerified) ...[
             const SizedBox(height: 12),
 
             TextField(
@@ -906,7 +963,62 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
 
-          const SizedBox(height: 16),
+          if (phoneVerified && selectedRole == 'Admin') ...[
+            const SizedBox(height: 20),
+
+            const Text(
+              'Admin Verification',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Admin Email',
+                prefixIcon: Icon(Icons.email_outlined),
+                filled: true,
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Admin Password',
+                prefixIcon: Icon(Icons.lock_outline),
+                filled: true,
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            SizedBox(
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: brand,
+                ),
+                onPressed: isLoading ? null : linkAdminEmailPassword,
+                child: isLoading
+                    ? const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    : const Text('Verify Admin Account'),
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 20),
 
           const Text(
             'OTP verification is powered by Firebase.',
@@ -914,6 +1026,32 @@ class _LoginScreenState extends State<LoginScreen> {
             style: TextStyle(fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------- ADMIN DASHBOARD ----------------
+
+class AdminDashboardScreen extends StatelessWidget {
+  const AdminDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Kaam Wala Admin'),
+        backgroundColor: brand,
+        foregroundColor: Colors.white,
+      ),
+      body: const Center(
+        child: Text(
+          'Admin Dashboard',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
