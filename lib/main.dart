@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+const Color brand = Color(0xFF087F73);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   runApp(const KaamWalaApp());
 }
-
-const brand = Color(0xFF087F73);
 
 class KaamWalaApp extends StatelessWidget {
   const KaamWalaApp({super.key});
@@ -21,84 +21,15 @@ class KaamWalaApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: brand),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F8F8),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: brand,
+          foregroundColor: Colors.white,
+        ),
       ),
       home: const HomeScreen(),
     );
   }
 }
-
-// ---------------- CATEGORIES ----------------
-
-class WorkCategory {
-  final String icon;
-  final String name;
-
-  const WorkCategory(this.icon, this.name);
-}
-
-const categories = [
-  WorkCategory('🎨', 'Painter'),
-  WorkCategory('⚡', 'Electrician'),
-  WorkCategory('🚰', 'Plumber'),
-  WorkCategory('🪚', 'Carpenter'),
-  WorkCategory('🧱', 'Rajmistri'),
-  WorkCategory('🛠️', 'Mechanic'),
-  WorkCategory('🧹', 'Cleaner'),
-  WorkCategory('🏗️', 'Labour'),
-  WorkCategory('❄️', 'AC Repair'),
-  WorkCategory('🪟', 'Glass Work'),
-  WorkCategory('🧑‍🏭', 'Welder'),
-  WorkCategory('📋', 'All Workers'),
-];
-
-// ---------------- WORKERS ----------------
-
-class Worker {
-  final String name;
-  final String work;
-  final String city;
-  final String experience;
-  final String rate;
-
-  const Worker(
-    this.name,
-    this.work,
-    this.city,
-    this.experience,
-    this.rate,
-  );
-}
-
-const workers = [
-  Worker('Raju Das', 'Electrician', 'Guwahati', '5 years', '₹199'),
-  Worker('Amit Ali', 'Plumber', 'Dispur', '4 years', '₹199'),
-  Worker('Bikash Das', 'Painter', 'Six Mile', '7 years', '₹299'),
-  Worker('Sanjay Nath', 'Carpenter', 'Beltola', '6 years', '₹249'),
-  Worker('Rahul Sharma', 'AC Repair', 'Guwahati', '3 years', '₹249'),
-];
-
-// ---------------- BOOKINGS ----------------
-
-class Booking {
-  final String worker;
-  final String work;
-  final String customer;
-  final String phone;
-  final String address;
-  final String date;
-
-  Booking({
-    required this.worker,
-    required this.work,
-    required this.customer,
-    required this.phone,
-    required this.address,
-    required this.date,
-  });
-}
-
-final List<Booking> bookings = [];
 
 // ---------------- HOME SCREEN ----------------
 
@@ -112,44 +43,88 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selectedTab = 0;
 
+  final List<String> categories = [
+    'Painter',
+    'Electrician',
+    'Plumber',
+    'Carpenter',
+    'Rajmistri',
+    'Mechanic',
+    'Cleaner',
+    'Labour',
+    'AC Repair',
+    'Glass Work',
+    'Welder',
+    'All Workers',
+  ];
+
+  final List<IconData> icons = [
+    Icons.format_paint,
+    Icons.electrical_services,
+    Icons.plumbing,
+    Icons.handyman,
+    Icons.construction,
+    Icons.build,
+    Icons.cleaning_services,
+    Icons.engineering,
+    Icons.ac_unit,
+    Icons.window,
+    Icons.hardware,
+    Icons.people,
+  ];
+
+  final List<Map<String, String>> workers = [
+    {'name': 'Raju Das', 'job': 'Electrician'},
+    {'name': 'Amit Ali', 'job': 'Plumber'},
+    {'name': 'Bikash Das', 'job': 'Painter'},
+    {'name': 'Sanjay Nath', 'job': 'Carpenter'},
+    {'name': 'Rahul Sharma', 'job': 'AC Repair'},
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: brand,
-        foregroundColor: Colors.white,
-        title: const Row(
-          children: [
-            Icon(Icons.handyman),
-            SizedBox(width: 10),
-            Text(
-              'Kaam Wala',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const Text(
+          'Kaam Wala',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
+            tooltip: 'Admin Login',
+            icon: const Icon(Icons.admin_panel_settings),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const LoginScreen(),
+                  builder: (_) => const AdminLoginScreen(),
                 ),
               );
             },
+          ),
+          IconButton(
+            tooltip: 'Login',
             icon: const Icon(Icons.account_circle),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const UserLoginScreen(),
+                ),
+              );
+            },
           ),
         ],
       ),
-      body: IndexedStack(
-        index: selectedTab,
-        children: const [
-          HomeContent(),
-          BookingListScreen(),
-          ProfileScreen(),
-        ],
-      ),
+      body: selectedTab == 0
+          ? HomeContent(
+              categories: categories,
+              icons: icons,
+              workers: workers,
+            )
+          : selectedTab == 1
+              ? const MyBookingsScreen()
+              : const ProfileScreen(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab,
         onDestinationSelected: (index) {
@@ -158,10 +133,11 @@ class _HomeScreenState extends State<HomeScreen> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.work_outline),
+            icon: Icon(Icons.book_online),
             label: 'My Bookings',
           ),
           NavigationDestination(
@@ -177,7 +153,16 @@ class _HomeScreenState extends State<HomeScreen> {
 // ---------------- HOME CONTENT ----------------
 
 class HomeContent extends StatelessWidget {
-  const HomeContent({super.key});
+  final List<String> categories;
+  final List<IconData> icons;
+  final List<Map<String, String>> workers;
+
+  const HomeContent({
+    super.key,
+    required this.categories,
+    required this.icons,
+    required this.workers,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -185,10 +170,10 @@ class HomeContent extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [brand, Color(0xFF13A18F)],
+              colors: [brand, Color(0xFF16A085)],
             ),
             borderRadius: BorderRadius.circular(18),
           ),
@@ -196,72 +181,65 @@ class HomeContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Find trusted workers near you',
+                'Find Trusted Workers',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 21,
+                  fontSize: 23,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               SizedBox(height: 8),
               Text(
-                'Book a worker for your home or business.',
+                'Ghar ke har kaam ke liye worker yahan paayein.',
                 style: TextStyle(color: Colors.white),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
         const Text(
-          'काम की कैटेगरी',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          'Worker Categories',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: categories.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
-            mainAxisSpacing: 10,
+            childAspectRatio: 0.95,
             crossAxisSpacing: 10,
-            childAspectRatio: 1,
+            mainAxisSpacing: 10,
           ),
           itemBuilder: (context, index) {
-            final category = categories[index];
-
             return InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        WorkerListScreen(category: category.name),
+                    builder: (_) => CategoryScreen(
+                      category: categories[index],
+                      workers: workers,
+                    ),
                   ),
                 );
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Colors.teal.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5ECEB)),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      category.icon,
-                      style: const TextStyle(fontSize: 29),
-                    ),
+                    Icon(icons[index], size: 32, color: brand),
                     const SizedBox(height: 8),
                     Text(
-                      category.name,
+                      categories[index],
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -269,13 +247,13 @@ class HomeContent extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
         const Text(
           'Nearby Workers',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 12),
-        ...workers.take(2).map(
+        const SizedBox(height: 10),
+        ...workers.map(
           (worker) => WorkerCard(worker: worker),
         ),
       ],
@@ -283,33 +261,33 @@ class HomeContent extends StatelessWidget {
   }
 }
 
-// ---------------- WORKER LIST ----------------
+// ---------------- CATEGORY SCREEN ----------------
 
-class WorkerListScreen extends StatelessWidget {
+class CategoryScreen extends StatelessWidget {
   final String category;
+  final List<Map<String, String>> workers;
 
-  const WorkerListScreen({
+  const CategoryScreen({
     super.key,
     required this.category,
+    required this.workers,
   });
 
   @override
   Widget build(BuildContext context) {
-    final list = category == 'All Workers'
+    final filtered = category == 'All Workers'
         ? workers
-        : workers
-            .where((w) => w.work.toLowerCase() == category.toLowerCase())
-            .toList();
+        : workers.where((w) => w['job'] == category).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text('$category Workers')),
-      body: list.isEmpty
-          ? const Center(
-              child: Text('Abhi koi demo worker available nahi hai.'),
-            )
+      appBar: AppBar(title: Text(category)),
+      body: filtered.isEmpty
+          ? const Center(child: Text('Abhi koi worker available nahi hai.'))
           : ListView(
               padding: const EdgeInsets.all(16),
-              children: list.map((w) => WorkerCard(worker: w)).toList(),
+              children: filtered
+                  .map((worker) => WorkerCard(worker: worker))
+                  .toList(),
             ),
     );
   }
@@ -318,38 +296,34 @@ class WorkerListScreen extends StatelessWidget {
 // ---------------- WORKER CARD ----------------
 
 class WorkerCard extends StatelessWidget {
-  final Worker worker;
+  final Map<String, String> worker;
 
-  const WorkerCard({
-    super.key,
-    required this.worker,
-  });
+  const WorkerCard({super.key, required this.worker});
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: const CircleAvatar(
-          backgroundColor: Color(0xFFE3F3F0),
-          child: Icon(Icons.person, color: brand),
+          backgroundColor: brand,
+          child: Icon(Icons.person, color: Colors.white),
         ),
         title: Text(
-          worker.name,
+          worker['name'] ?? '',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text(
-          '${worker.work}\n${worker.city} • ${worker.experience}\nVisit charge: ${worker.rate}',
-        ),
-        isThreeLine: true,
+        subtitle: Text(worker['job'] ?? ''),
         trailing: FilledButton(
           style: FilledButton.styleFrom(backgroundColor: brand),
           onPressed: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => BookingFormScreen(worker: worker),
+                builder: (_) => BookingFormScreen(
+                  workerName: worker['name'] ?? '',
+                  job: worker['job'] ?? '',
+                ),
               ),
             );
           },
@@ -363,11 +337,13 @@ class WorkerCard extends StatelessWidget {
 // ---------------- BOOKING FORM ----------------
 
 class BookingFormScreen extends StatefulWidget {
-  final Worker worker;
+  final String workerName;
+  final String job;
 
   const BookingFormScreen({
     super.key,
-    required this.worker,
+    required this.workerName,
+    required this.job,
   });
 
   @override
@@ -375,114 +351,77 @@ class BookingFormScreen extends StatefulWidget {
 }
 
 class _BookingFormScreenState extends State<BookingFormScreen> {
-  final name = TextEditingController();
-  final phone = TextEditingController();
-  final address = TextEditingController();
-  final date = TextEditingController();
-
-  @override
-  void dispose() {
-    name.dispose();
-    phone.dispose();
-    address.dispose();
-    date.dispose();
-    super.dispose();
-  }
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final addressController = TextEditingController();
 
   void submitBooking() {
-    if (name.text.trim().isEmpty ||
-        phone.text.trim().length != 10 ||
-        address.text.trim().isEmpty ||
-        date.text.trim().isEmpty) {
+    if (nameController.text.trim().isEmpty ||
+        phoneController.text.trim().isEmpty ||
+        addressController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sabhi details sahi se bhariye.'),
-        ),
+        const SnackBar(content: Text('Saari details bhariye.')),
       );
       return;
     }
 
-    bookings.insert(
-      0,
-      Booking(
-        worker: widget.worker.name,
-        work: widget.worker.work,
-        customer: name.text.trim(),
-        phone: phone.text.trim(),
-        address: address.text.trim(),
-        date: date.text.trim(),
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Booking request submit ho gayi.'),
       ),
     );
 
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Booking Created'),
-        content: const Text(
-          'Demo booking save ho gayi. Abhi online worker ko notification nahi jayega.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-            },
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    );
+    Navigator.pop(context);
   }
 
-  Widget input(
-    TextEditingController controller,
-    String label, {
-    bool isPhone = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        controller: controller,
-        keyboardType: isPhone ? TextInputType.phone : TextInputType.text,
-        maxLength: isPhone ? 10 : null,
-        decoration: InputDecoration(
-          labelText: label,
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-          ),
-        ),
-      ),
-    );
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Worker')),
+      appBar: AppBar(title: const Text('Book Worker')),
       body: ListView(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         children: [
-          Text(
-            '${widget.worker.name} • ${widget.worker.work}',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+          Text('Worker: ${widget.workerName}'),
+          Text('Work: ${widget.job}'),
+          const SizedBox(height: 20),
+          TextField(
+            controller: nameController,
+            decoration: const InputDecoration(
+              labelText: 'Your Name',
+              border: OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 18),
-          input(name, 'Your name'),
-          input(phone, '10-digit mobile number', isPhone: true),
-          input(address, 'Full work address'),
-          input(date, 'Preferred date'),
-          SizedBox(
-            height: 50,
-            child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: brand),
-              onPressed: submitBooking,
-              child: const Text('Send Booking Request'),
+          const SizedBox(height: 14),
+          TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'Mobile Number',
+              border: OutlineInputBorder(),
             ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: addressController,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Your Address',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: brand),
+            onPressed: submitBooking,
+            child: const Text('Submit Booking'),
           ),
         ],
       ),
@@ -490,36 +429,18 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   }
 }
 
-// ---------------- BOOKING LIST ----------------
+// ---------------- MY BOOKINGS ----------------
 
-class BookingListScreen extends StatelessWidget {
-  const BookingListScreen({super.key});
+class MyBookingsScreen extends StatelessWidget {
+  const MyBookingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('My Bookings')),
-      body: bookings.isEmpty
-          ? const Center(child: Text('Abhi koi booking nahi hai.'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: bookings.length,
-              itemBuilder: (context, index) {
-                final b = bookings[index];
-
-                return Card(
-                  color: Colors.white,
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      child: Icon(Icons.work_outline),
-                    ),
-                    title: Text('${b.work} • ${b.worker}'),
-                    subtitle: Text('${b.date}\n${b.address}'),
-                    isThreeLine: true,
-                  ),
-                );
-              },
-            ),
+    return const Center(
+      child: Text(
+        'Your bookings will appear here.',
+        style: TextStyle(fontSize: 17),
+      ),
     );
   }
 }
@@ -531,89 +452,55 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircleAvatar(
-              radius: 40,
-              child: Icon(Icons.person, size: 42),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Welcome to Kaam Wala',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: brand),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const LoginScreen(),
-                  ),
+    final user = FirebaseAuth.instance.currentUser;
+
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.account_circle, size: 80, color: brand),
+          const SizedBox(height: 12),
+          Text(user?.phoneNumber ?? 'Guest User'),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Logged out.')),
                 );
-              },
-              child: const Text('Login / Register'),
-            ),
-          ],
-        ),
+              }
+            },
+            child: const Text('Logout'),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ---------------- LOGIN SCREEN ----------------
+// ---------------- CUSTOMER / WORKER LOGIN ----------------
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class UserLoginScreen extends StatefulWidget {
+  const UserLoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<UserLoginScreen> createState() => _UserLoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  String selectedRole = 'Customer';
-
+class _UserLoginScreenState extends State<UserLoginScreen> {
   final phoneController = TextEditingController();
   final otpController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
 
   bool isLoading = false;
   bool otpSent = false;
-  bool phoneVerified = false;
-
   String verificationId = '';
-  int? resendToken;
 
-  @override
-  void dispose() {
-    phoneController.dispose();
-    otpController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    super.dispose();
-  }
-
-  void showMessage(String message) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  // SEND OTP
-
-  Future<void> sendOtp({bool resend = false}) async {
+  Future<void> sendOTP() async {
     final phone = phoneController.text.trim();
 
-    if (phone.length != 10 || int.tryParse(phone) == null) {
-      showMessage('10 digit mobile number sahi se bhariye.');
+    if (phone.length != 10) {
+      showMessage('10 digit mobile number enter karein.');
       return;
     }
 
@@ -622,62 +509,34 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: '+91$phone',
-        timeout: const Duration(seconds: 60),
-        forceResendingToken: resend ? resendToken : null,
-
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          await loginWithCredential(credential);
+        verificationCompleted: (credential) async {
+          await FirebaseAuth.instance.signInWithCredential(credential);
+          if (mounted) Navigator.pop(context);
         },
-
-        verificationFailed: (FirebaseAuthException error) {
-          if (!mounted) return;
-
-          setState(() => isLoading = false);
-          showMessage(error.message ?? 'OTP bhejne mein problem hui.');
+        verificationFailed: (error) {
+          showMessage(error.message ?? 'OTP send nahi hua.');
         },
-
-        codeSent: (String id, int? token) {
-          if (!mounted) return;
-
+        codeSent: (id, resendToken) {
           setState(() {
             verificationId = id;
-            resendToken = token;
             otpSent = true;
-            isLoading = false;
           });
-
-          showMessage('OTP aapke mobile par bhej diya gaya hai.');
+          showMessage('OTP send ho gaya.');
         },
-
-        codeAutoRetrievalTimeout: (String id) {
+        codeAutoRetrievalTimeout: (id) {
           verificationId = id;
         },
       );
-    } on FirebaseAuthException catch (error) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage(error.message ?? 'Firebase OTP error.');
-    } catch (_) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage('Kuch problem hui. Internet check kijiye.');
+    } catch (e) {
+      showMessage('Error: $e');
     }
+
+    if (mounted) setState(() => isLoading = false);
   }
 
-  // VERIFY OTP
-
-  Future<void> verifyOtp() async {
-    final otp = otpController.text.trim();
-
-    if (otp.length != 6 || int.tryParse(otp) == null) {
-      showMessage('6 digit OTP sahi se daliye.');
-      return;
-    }
-
-    if (verificationId.isEmpty) {
-      showMessage('Pehle OTP mangwaye.');
+  Future<void> verifyOTP() async {
+    if (otpController.text.trim().length != 6) {
+      showMessage('6 digit OTP enter karein.');
       return;
     }
 
@@ -686,342 +545,236 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final credential = PhoneAuthProvider.credential(
         verificationId: verificationId,
-        smsCode: otp,
+        smsCode: otpController.text.trim(),
       );
 
-      await loginWithCredential(credential);
-    } on FirebaseAuthException catch (error) {
-      if (!mounted) return;
+      await FirebaseAuth.instance.signInWithCredential(credential);
 
-      setState(() => isLoading = false);
-      showMessage(error.message ?? 'OTP verify nahi hua.');
-    } catch (_) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage('OTP verify karne mein problem hui.');
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      showMessage('OTP verification failed.');
     }
+
+    if (mounted) setState(() => isLoading = false);
   }
 
-  // LOGIN WITH PHONE
-
-  Future<void> loginWithCredential(
-    PhoneAuthCredential credential,
-  ) async {
-    try {
-      final result = await FirebaseAuth.instance.signInWithCredential(
-        credential,
-      );
-
-      if (!mounted || result.user == null) return;
-
-      if (selectedRole == 'Admin') {
-        setState(() {
-          isLoading = false;
-          phoneVerified = true;
-        });
-
-        showMessage(
-          'Phone OTP verified. Ab Admin email aur password dijiye.',
-        );
-      } else {
-        setState(() => isLoading = false);
-
-        showMessage('Login successful! Welcome to Kaam Wala.');
-        Navigator.pop(context);
-      }
-    } on FirebaseAuthException catch (error) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage(error.message ?? 'Login nahi ho paya.');
-    } catch (_) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage('Login mein problem hui.');
-    }
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
-  // ADMIN EMAIL AND PASSWORD LINK
+  @override
+  void dispose() {
+    phoneController.dispose();
+    otpController.dispose();
+    super.dispose();
+  }
 
-  Future<void> linkAdminEmailPassword() async {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Customer / Worker Login')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Icon(Icons.people_alt, size: 70, color: brand),
+          const SizedBox(height: 20),
+          const Text(
+            'Login with Mobile OTP',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 25),
+          TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            maxLength: 10,
+            decoration: const InputDecoration(
+              labelText: 'Mobile Number',
+              prefixText: '+91 ',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (!otpSent)
+            FilledButton(
+              onPressed: isLoading ? null : sendOTP,
+              child: isLoading
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Send OTP'),
+            ),
+          if (otpSent) ...[
+            TextField(
+              controller: otpController,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                labelText: 'Enter OTP',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: isLoading ? null : verifyOTP,
+              child: isLoading
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Verify OTP'),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  otpSent = false;
+                  otpController.clear();
+                });
+              },
+              child: const Text('Change Mobile Number'),
+            ),
+          ],
+          const SizedBox(height: 20),
+          const Text(
+            'Admin Login alag hai. Admin ke liye Home screen par Admin icon use karein.',
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------- SEPARATE ADMIN LOGIN ----------------
+
+class AdminLoginScreen extends StatefulWidget {
+  const AdminLoginScreen({super.key});
+
+  @override
+  State<AdminLoginScreen> createState() => _AdminLoginScreenState();
+}
+
+class _AdminLoginScreenState extends State<AdminLoginScreen> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool isLoading = false;
+  bool obscurePassword = true;
+
+  Future<void> adminLogin() async {
     final email = emailController.text.trim();
     final password = passwordController.text;
 
-    if (email.isEmpty || !email.contains('@')) {
-      showMessage('Valid Admin email daliye.');
-      return;
-    }
-
-    if (password.length < 6) {
-      showMessage('Password kam se kam 6 characters ka hona chahiye.');
-      return;
-    }
-
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      showMessage('Pehle phone OTP se login kijiye.');
+    if (email.isEmpty || password.isEmpty) {
+      showMessage('Email aur password enter karein.');
       return;
     }
 
     setState(() => isLoading = true);
 
     try {
-      final credential = EmailAuthProvider.credential(
+      final result = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(
         email: email,
         password: password,
       );
 
-      await user.linkWithCredential(credential);
-      await user.getIdToken(true);
-
-      final tokenResult = await user.getIdTokenResult(true);
+      final tokenResult = await result.user!.getIdTokenResult(true);
       final isAdmin = tokenResult.claims?['admin'] == true;
 
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-
-      if (isAdmin) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const AdminDashboardScreen(),
-          ),
-        );
+      if (!isAdmin) {
+        await FirebaseAuth.instance.signOut();
+        showMessage('Is account ko Admin access nahi mila hai.');
       } else {
-        showMessage(
-          'Email aur password same account se link ho gaye. '
-          'Admin access abhi authorize nahi hua hai.',
-        );
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AdminDashboardScreen(),
+            ),
+          );
+        }
       }
-    } on FirebaseAuthException catch (error) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage(error.message ?? 'Admin account link nahi hua.');
-    } catch (_) {
-      if (!mounted) return;
-
-      setState(() => isLoading = false);
-      showMessage('Kuch problem hui. Dobara try kijiye.');
+    } on FirebaseAuthException catch (e) {
+      showMessage(e.message ?? 'Admin login failed.');
+    } catch (e) {
+      showMessage('Login error: $e');
     }
+
+    if (mounted) setState(() => isLoading = false);
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Login / Register')),
+      appBar: AppBar(title: const Text('Admin Login')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         children: [
-          const SizedBox(height: 20),
-
+          const SizedBox(height: 25),
           const Icon(
-            Icons.handyman,
-            size: 60,
+            Icons.admin_panel_settings,
+            size: 85,
             color: brand,
           ),
-
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 15),
           const Text(
-            'Welcome to Kaam Wala',
+            'Kaam Wala Admin Panel',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
           ),
-
-          const SizedBox(height: 12),
-
-          const Text(
-            'Choose account type and enter your mobile number.',
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 28),
-
-          const Text(
-            'I want to continue as',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 12),
-
-          Wrap(
-            spacing: 10,
-            children: ['Customer', 'Worker', 'Admin'].map((role) {
-              return ChoiceChip(
-                label: Text(role),
-                selected: selectedRole == role,
-                onSelected: (otpSent || phoneVerified)
-                    ? null
-                    : (_) {
-                        setState(() => selectedRole = role);
-                      },
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 25),
-
+          const SizedBox(height: 30),
           TextField(
-            controller: phoneController,
-            enabled: !otpSent && !isLoading,
-            keyboardType: TextInputType.phone,
-            maxLength: 10,
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Admin Email',
+              prefixIcon: Icon(Icons.email_outlined),
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: passwordController,
+            obscureText: obscurePassword,
             decoration: InputDecoration(
-              labelText: '10 digit mobile number',
-              prefixText: '+91 ',
-              prefixIcon: const Icon(Icons.phone_android),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+              labelText: 'Admin Password',
+              prefixIcon: const Icon(Icons.lock_outline),
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  obscurePassword ? Icons.visibility : Icons.visibility_off,
+                ),
+                onPressed: () {
+                  setState(() => obscurePassword = !obscurePassword);
+                },
               ),
             ),
           ),
-
-          if (!otpSent && !phoneVerified)
-            SizedBox(
-              height: 50,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: brand,
-                ),
-                onPressed: isLoading ? null : sendOtp,
-                child: isLoading
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
-                      )
-                    : const Text('Send OTP'),
-              ),
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 50,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: brand),
+              onPressed: isLoading ? null : adminLogin,
+              child: isLoading
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Admin Login'),
             ),
-
-          if (otpSent && !phoneVerified) ...[
-            const SizedBox(height: 12),
-
-            TextField(
-              controller: otpController,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              decoration: InputDecoration(
-                labelText: 'Enter 6 digit OTP',
-                prefixIcon: const Icon(Icons.lock_outline),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            SizedBox(
-              height: 50,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: brand,
-                ),
-                onPressed: isLoading ? null : verifyOtp,
-                child: isLoading
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
-                      )
-                    : const Text('Verify OTP & Login'),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            TextButton(
-              onPressed: isLoading
-                  ? null
-                  : () {
-                      otpController.clear();
-                      sendOtp(resend: true);
-                    },
-              child: const Text('Resend OTP'),
-            ),
-
-            TextButton(
-              onPressed: isLoading
-                  ? null
-                  : () {
-                      setState(() {
-                        otpSent = false;
-                        verificationId = '';
-                        otpController.clear();
-                      });
-                    },
-              child: const Text('Change Mobile Number'),
-            ),
-          ],
-
-          if (phoneVerified && selectedRole == 'Admin') ...[
-            const SizedBox(height: 20),
-
-            const Text(
-              'Admin Verification',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            TextField(
-              controller: emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Admin Email',
-                prefixIcon: Icon(Icons.email_outlined),
-                filled: true,
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            TextField(
-              controller: passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Admin Password',
-                prefixIcon: Icon(Icons.lock_outline),
-                filled: true,
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            SizedBox(
-              height: 50,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: brand,
-                ),
-                onPressed: isLoading ? null : linkAdminEmailPassword,
-                child: isLoading
-                    ? const CircularProgressIndicator(
-                        color: Colors.white,
-                      )
-                    : const Text('Verify Admin Account'),
-              ),
-            ),
-          ],
-
+          ),
           const SizedBox(height: 20),
-
           const Text(
-            'OTP verification is powered by Firebase.',
+            'Only authorized administrators can access this panel.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12),
           ),
@@ -1038,20 +791,75 @@ class AdminDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final items = [
+      ['Total Customers', Icons.people],
+      ['Total Workers', Icons.engineering],
+      ['All Bookings', Icons.book_online],
+      ['Approve / Reject Workers', Icons.verified_user],
+      ['Manage Categories', Icons.category],
+      ['Manage Customers', Icons.person],
+      ['Manage Workers', Icons.groups],
+      ['Payment Details', Icons.payment],
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kaam Wala Admin'),
-        backgroundColor: brand,
-        foregroundColor: Colors.white,
-      ),
-      body: const Center(
-        child: Text(
-          'Admin Dashboard',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
+        title: const Text('Admin Dashboard'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
+            },
           ),
+        ],
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: items.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.15,
         ),
+        itemBuilder: (context, index) {
+          return Card(
+            elevation: 2,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('${items[index][0]} feature coming soon.'),
+                  ),
+                );
+              },
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    items[index][1] as IconData,
+                    size: 36,
+                    color: brand,
+                  ),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      items[index][0] as String,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
