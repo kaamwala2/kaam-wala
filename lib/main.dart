@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 const Color brand = Color(0xFF087F73);
+
+const List<String> categories = [
+  'Painter',
+  'Electrician',
+  'Plumber',
+  'Carpenter',
+  'Rajmistri',
+  'Mechanic',
+  'Cleaner',
+  'Labour',
+  'AC Repair',
+  'Glass Work',
+  'Welder',
+];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,21 +58,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selectedTab = 0;
 
-  final List<String> categories = [
-    'Painter',
-    'Electrician',
-    'Plumber',
-    'Carpenter',
-    'Rajmistri',
-    'Mechanic',
-    'Cleaner',
-    'Labour',
-    'AC Repair',
-    'Glass Work',
-    'Welder',
-    'All Workers',
-  ];
-
   final List<IconData> icons = [
     Icons.format_paint,
     Icons.electrical_services,
@@ -71,14 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
     Icons.window,
     Icons.hardware,
     Icons.people,
-  ];
-
-  final List<Map<String, String>> workers = [
-    {'name': 'Raju Das', 'job': 'Electrician'},
-    {'name': 'Amit Ali', 'job': 'Plumber'},
-    {'name': 'Bikash Das', 'job': 'Painter'},
-    {'name': 'Sanjay Nath', 'job': 'Carpenter'},
-    {'name': 'Rahul Sharma', 'job': 'AC Repair'},
   ];
 
   @override
@@ -117,11 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: selectedTab == 0
-          ? HomeContent(
-              categories: categories,
-              icons: icons,
-              workers: workers,
-            )
+          ? HomeContent(icons: icons)
           : selectedTab == 1
               ? const MyBookingsScreen()
               : const ProfileScreen(),
@@ -153,16 +141,9 @@ class _HomeScreenState extends State<HomeScreen> {
 // ---------------- HOME CONTENT ----------------
 
 class HomeContent extends StatelessWidget {
-  final List<String> categories;
   final List<IconData> icons;
-  final List<Map<String, String>> workers;
 
-  const HomeContent({
-    super.key,
-    required this.categories,
-    required this.icons,
-    required this.workers,
-  });
+  const HomeContent({super.key, required this.icons});
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +177,23 @@ class HomeContent extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+        SizedBox(
+          height: 50,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: brand),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const WorkerRegistrationScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.engineering),
+            label: const Text('Register as Worker'),
+          ),
+        ),
         const SizedBox(height: 24),
         const Text(
           'Worker Categories',
@@ -205,7 +203,7 @@ class HomeContent extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: categories.length,
+          itemCount: categories.length + 1,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             childAspectRatio: 0.95,
@@ -213,16 +211,16 @@ class HomeContent extends StatelessWidget {
             mainAxisSpacing: 10,
           ),
           itemBuilder: (context, index) {
+            final isAll = index == categories.length;
+            final title = isAll ? 'All Workers' : categories[index];
+
             return InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => CategoryScreen(
-                      category: categories[index],
-                      workers: workers,
-                    ),
+                    builder: (_) => CategoryScreen(category: title),
                   ),
                 );
               },
@@ -234,10 +232,14 @@ class HomeContent extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icons[index], size: 32, color: brand),
+                    Icon(
+                      isAll ? Icons.people : icons[index],
+                      size: 32,
+                      color: brand,
+                    ),
                     const SizedBox(height: 8),
                     Text(
-                      categories[index],
+                      title,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
@@ -249,14 +251,57 @@ class HomeContent extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         const Text(
-          'Nearby Workers',
+          'Approved Workers',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 10),
-        ...workers.map(
-          (worker) => WorkerCard(worker: worker),
-        ),
+        const ApprovedWorkersList(),
       ],
+    );
+  }
+}
+
+// ---------------- APPROVED WORKERS ----------------
+
+class ApprovedWorkersList extends StatelessWidget {
+  const ApprovedWorkersList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('workers')
+          .where('approvalStatus', isEqualTo: 'Approved')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('Workers load nahi ho paaye.');
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final docs = snapshot.data?.docs ?? [];
+
+        if (docs.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Abhi koi approved worker available nahi hai.'),
+          );
+        }
+
+        return Column(
+          children: docs.map((doc) {
+            final worker = doc.data();
+
+            return WorkerCard(
+              worker: worker,
+              workerId: doc.id,
+            );
+          }).toList(),
+        );
+      },
     );
   }
 }
@@ -265,30 +310,53 @@ class HomeContent extends StatelessWidget {
 
 class CategoryScreen extends StatelessWidget {
   final String category;
-  final List<Map<String, String>> workers;
 
-  const CategoryScreen({
-    super.key,
-    required this.category,
-    required this.workers,
-  });
+  const CategoryScreen({super.key, required this.category});
 
   @override
   Widget build(BuildContext context) {
-    final filtered = category == 'All Workers'
-        ? workers
-        : workers.where((w) => w['job'] == category).toList();
+    Query<Map<String, dynamic>> query =
+        FirebaseFirestore.instance.collection('workers').where(
+              'approvalStatus',
+              isEqualTo: 'Approved',
+            );
+
+    if (category != 'All Workers') {
+      query = query.where('work', isEqualTo: category);
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(category)),
-      body: filtered.isEmpty
-          ? const Center(child: Text('Abhi koi worker available nahi hai.'))
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: filtered
-                  .map((worker) => WorkerCard(worker: worker))
-                  .toList(),
-            ),
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: query.snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(child: Text('Data load nahi hua.'));
+          }
+
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final docs = snapshot.data?.docs ?? [];
+
+          if (docs.isEmpty) {
+            return const Center(
+              child: Text('Abhi koi approved worker available nahi hai.'),
+            );
+          }
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: docs.map((doc) {
+              return WorkerCard(
+                worker: doc.data(),
+                workerId: doc.id,
+              );
+            }).toList(),
+          );
+        },
+      ),
     );
   }
 }
@@ -296,9 +364,14 @@ class CategoryScreen extends StatelessWidget {
 // ---------------- WORKER CARD ----------------
 
 class WorkerCard extends StatelessWidget {
-  final Map<String, String> worker;
+  final Map<String, dynamic> worker;
+  final String workerId;
 
-  const WorkerCard({super.key, required this.worker});
+  const WorkerCard({
+    super.key,
+    required this.worker,
+    required this.workerId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +386,9 @@ class WorkerCard extends StatelessWidget {
           worker['name'] ?? '',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text(worker['job'] ?? ''),
+        subtitle: Text(
+          '${worker['work'] ?? ''} • ${worker['city'] ?? ''}',
+        ),
         trailing: FilledButton(
           style: FilledButton.styleFrom(backgroundColor: brand),
           onPressed: () {
@@ -321,8 +396,9 @@ class WorkerCard extends StatelessWidget {
               context,
               MaterialPageRoute(
                 builder: (_) => BookingFormScreen(
+                  workerId: workerId,
                   workerName: worker['name'] ?? '',
-                  job: worker['job'] ?? '',
+                  job: worker['work'] ?? '',
                 ),
               ),
             );
@@ -334,14 +410,220 @@ class WorkerCard extends StatelessWidget {
   }
 }
 
+// ---------------- WORKER REGISTRATION ----------------
+
+class WorkerRegistrationScreen extends StatefulWidget {
+  const WorkerRegistrationScreen({super.key});
+
+  @override
+  State<WorkerRegistrationScreen> createState() =>
+      _WorkerRegistrationScreenState();
+}
+
+class _WorkerRegistrationScreenState
+    extends State<WorkerRegistrationScreen> {
+  final nameController = TextEditingController();
+  final experienceController = TextEditingController();
+  final wageController = TextEditingController();
+  final addressController = TextEditingController();
+  final cityController = TextEditingController();
+
+  String? selectedCategory;
+  bool isLoading = false;
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> submitProfile() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      showMessage('Pehle mobile OTP se login karein.');
+      return;
+    }
+
+    if (nameController.text.trim().isEmpty ||
+        selectedCategory == null ||
+        experienceController.text.trim().isEmpty ||
+        wageController.text.trim().isEmpty ||
+        addressController.text.trim().isEmpty ||
+        cityController.text.trim().isEmpty) {
+      showMessage('Saari details bhariye.');
+      return;
+    }
+
+    final wage = int.tryParse(wageController.text.trim());
+
+    if (wage == null || wage <= 0) {
+      showMessage('Valid wage enter karein.');
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      final workerRef =
+          FirebaseFirestore.instance.collection('workers').doc(user.uid);
+
+      final existing = await workerRef.get();
+
+      if (existing.exists) {
+        showMessage('Aapki worker profile pehle se submit hai.');
+      } else {
+        await workerRef.set({
+          'uid': user.uid,
+          'name': nameController.text.trim(),
+          'phone': user.phoneNumber ?? '',
+          'work': selectedCategory,
+          'experience': experienceController.text.trim(),
+          'wage': wage,
+          'address': addressController.text.trim(),
+          'city': cityController.text.trim(),
+          'approvalStatus': 'Pending',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+
+        showMessage('Profile submit ho gayi. Admin approval ka wait karein.');
+
+        if (mounted) Navigator.pop(context);
+      }
+    } on FirebaseException catch (e) {
+      showMessage('Firestore error: ${e.message}');
+    } catch (e) {
+      showMessage('Error: $e');
+    }
+
+    if (mounted) setState(() => isLoading = false);
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    experienceController.dispose();
+    wageController.dispose();
+    addressController.dispose();
+    cityController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Worker Registration')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Icon(Icons.engineering, size: 65, color: brand),
+          const SizedBox(height: 15),
+          const Text(
+            'Register Your Worker Profile',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 22),
+          if (user == null)
+            Card(
+              color: Colors.orange.shade50,
+              child: const Padding(
+                padding: EdgeInsets.all(14),
+                child: Text(
+                  'Worker registration ke liye pehle Mobile OTP se Login karein.',
+                ),
+              ),
+            )
+          else
+            Text('Mobile: ${user.phoneNumber ?? ''}'),
+          const SizedBox(height: 14),
+          TextField(
+            controller: nameController,
+            decoration: const InputDecoration(
+              labelText: 'Full Name',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          DropdownButtonFormField<String>(
+            value: selectedCategory,
+            decoration: const InputDecoration(
+              labelText: 'Work Category',
+              border: OutlineInputBorder(),
+            ),
+            items: categories.map((category) {
+              return DropdownMenuItem(
+                value: category,
+                child: Text(category),
+              );
+            }).toList(),
+            onChanged: (value) {
+              setState(() => selectedCategory = value);
+            },
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: experienceController,
+            decoration: const InputDecoration(
+              labelText: 'Experience (Example: 2 Years)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: wageController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Daily Wage (₹)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: addressController,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              labelText: 'Full Address',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: cityController,
+            decoration: const InputDecoration(
+              labelText: 'City',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 50,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: brand),
+              onPressed: isLoading ? null : submitProfile,
+              child: isLoading
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Submit for Approval'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ---------------- BOOKING FORM ----------------
 
 class BookingFormScreen extends StatefulWidget {
+  final String workerId;
   final String workerName;
   final String job;
 
   const BookingFormScreen({
     super.key,
+    required this.workerId,
     required this.workerName,
     required this.job,
   });
@@ -367,11 +649,9 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Booking request submit ho gayi.'),
+        content: Text('Booking form ready hai. Booking saving abhi connect nahi hai.'),
       ),
     );
-
-    Navigator.pop(context);
   }
 
   @override
@@ -429,56 +709,6 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   }
 }
 
-// ---------------- MY BOOKINGS ----------------
-
-class MyBookingsScreen extends StatelessWidget {
-  const MyBookingsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Text(
-        'Your bookings will appear here.',
-        style: TextStyle(fontSize: 17),
-      ),
-    );
-  }
-}
-
-// ---------------- PROFILE ----------------
-
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.account_circle, size: 80, color: brand),
-          const SizedBox(height: 12),
-          Text(user?.phoneNumber ?? 'Guest User'),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: () async {
-              await FirebaseAuth.instance.signOut();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Logged out.')),
-                );
-              }
-            },
-            child: const Text('Logout'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ---------------- CUSTOMER / WORKER LOGIN ----------------
 
 class UserLoginScreen extends StatefulWidget {
@@ -495,6 +725,12 @@ class _UserLoginScreenState extends State<UserLoginScreen> {
   bool isLoading = false;
   bool otpSent = false;
   String verificationId = '';
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
   Future<void> sendOTP() async {
     final phone = phoneController.text.trim();
@@ -517,6 +753,7 @@ class _UserLoginScreenState extends State<UserLoginScreen> {
           showMessage(error.message ?? 'OTP send nahi hua.');
         },
         codeSent: (id, resendToken) {
+          if (!mounted) return;
           setState(() {
             verificationId = id;
             otpSent = true;
@@ -551,17 +788,11 @@ class _UserLoginScreenState extends State<UserLoginScreen> {
       await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (mounted) Navigator.pop(context);
-    } catch (e) {
-      showMessage('OTP verification failed.');
+    } on FirebaseAuthException catch (e) {
+      showMessage(e.message ?? 'OTP verification failed.');
     }
 
     if (mounted) setState(() => isLoading = false);
-  }
-
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
   }
 
   @override
@@ -631,18 +862,13 @@ class _UserLoginScreenState extends State<UserLoginScreen> {
               child: const Text('Change Mobile Number'),
             ),
           ],
-          const SizedBox(height: 20),
-          const Text(
-            'Admin Login alag hai. Admin ke liye Home screen par Admin icon use karein.',
-            textAlign: TextAlign.center,
-          ),
         ],
       ),
     );
   }
 }
 
-// ---------------- SEPARATE ADMIN LOGIN ----------------
+// ---------------- ADMIN LOGIN ----------------
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -657,6 +883,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   bool isLoading = false;
   bool obscurePassword = true;
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
   Future<void> adminLogin() async {
     final email = emailController.text.trim();
@@ -682,15 +914,13 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       if (!isAdmin) {
         await FirebaseAuth.instance.signOut();
         showMessage('Is account ko Admin access nahi mila hai.');
-      } else {
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const AdminDashboardScreen(),
-            ),
-          );
-        }
+      } else if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AdminDashboardScreen(),
+          ),
+        );
       }
     } on FirebaseAuthException catch (e) {
       showMessage(e.message ?? 'Admin login failed.');
@@ -699,12 +929,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     }
 
     if (mounted) setState(() => isLoading = false);
-  }
-
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
   }
 
   @override
@@ -772,12 +996,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   : const Text('Admin Login'),
             ),
           ),
-          const SizedBox(height: 20),
-          const Text(
-            'Only authorized administrators can access this panel.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12),
-          ),
         ],
       ),
     );
@@ -810,9 +1028,7 @@ class AdminDashboardScreen extends StatelessWidget {
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
-              if (context.mounted) {
-                Navigator.pop(context);
-              }
+              if (context.mounted) Navigator.pop(context);
             },
           ),
         ],
@@ -828,15 +1044,23 @@ class AdminDashboardScreen extends StatelessWidget {
         ),
         itemBuilder: (context, index) {
           return Card(
-            elevation: 2,
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('${items[index][0]} feature coming soon.'),
-                  ),
-                );
+                if (index == 3) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const WorkerApprovalScreen(),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('${items[index][0]} feature coming soon.'),
+                    ),
+                  );
+                }
               },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -860,6 +1084,168 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+// ---------------- WORKER APPROVAL SCREEN ----------------
+
+class WorkerApprovalScreen extends StatelessWidget {
+  const WorkerApprovalScreen({super.key});
+
+  Future<void> updateStatus(
+    BuildContext context,
+    String workerId,
+    String status,
+  ) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('workers')
+          .doc(workerId)
+          .update({'approvalStatus': status});
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Worker status: $status')),
+      );
+    } on FirebaseException catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.message}')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Worker Approval')),
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: FirebaseFirestore.instance
+            .collection('workers')
+            .where('approvalStatus', isEqualTo: 'Pending')
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(child: Text('Requests load nahi hui.'));
+          }
+
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final docs = snapshot.data?.docs ?? [];
+
+          if (docs.isEmpty) {
+            return const Center(child: Text('Koi Pending Worker nahi hai.'));
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final doc = docs[index];
+              final worker = doc.data();
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        worker['name'] ?? '',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text('Work: ${worker['work'] ?? ''}'),
+                      Text('Phone: ${worker['phone'] ?? ''}'),
+                      Text('City: ${worker['city'] ?? ''}'),
+                      Text('Experience: ${worker['experience'] ?? ''}'),
+                      Text('Daily Wage: ₹${worker['wage'] ?? ''}'),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: brand,
+                              ),
+                              onPressed: () => updateStatus(
+                                context,
+                                doc.id,
+                                'Approved',
+                              ),
+                              child: const Text('Approve'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => updateStatus(
+                                context,
+                                doc.id,
+                                'Rejected',
+                              ),
+                              child: const Text('Reject'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ---------------- MY BOOKINGS ----------------
+
+class MyBookingsScreen extends StatelessWidget {
+  const MyBookingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text(
+        'Your bookings will appear here.',
+        style: TextStyle(fontSize: 17),
+      ),
+    );
+  }
+}
+
+// ---------------- PROFILE ----------------
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.account_circle, size: 80, color: brand),
+          const SizedBox(height: 12),
+          Text(user?.phoneNumber ?? 'Guest User'),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+            },
+            child: const Text('Logout'),
+          ),
+        ],
       ),
     );
   }
